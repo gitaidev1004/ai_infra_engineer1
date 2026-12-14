@@ -1,0 +1,1369 @@
+AI 서비스 운영을 위한 시스템 인프라 구축 (VOL.1) — 교재에 나오는 터미널 명령 모음
+============================================================
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> python --version
+Python 3.13.1
+
+PS C:\Users\user> pip --version
+pip 24.3.1 from C:\...\Python313\site-packages\pip (python 3.13)
+
+PS C:\Users\user> code --version
+1.96.2
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch01/01_environment/check_env.py
+========================================
+개발 환경 확인
+========================================
+파이썬 버전 : 3.13.1
+운영체제    : Windows 11
+처리 구조   : AMD64
+실행 파일   : C:\Users\user\AppData\Local\Programs\Python\Python313\python.exe
+
+[터미널(명령 프롬프트)]
+PS C:\Windows\system32> wsl --install -d Ubuntu-24.04
+설치 중: Ubuntu 24.04 LTS
+Ubuntu 24.04 LTS이(가) 설치되었습니다.
+요청한 작업이 성공했습니다. 변경 내용을 적용하려면 시스템을 다시 시작하세요.
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo apt update
+[sudo] password for user:
+Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Get:2 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Fetched 126 kB in 1s (98.7 kB/s)
+Reading package lists... Done
+
+user@DESKTOP:~$ sudo apt upgrade -y
+Reading package lists... Done
+Calculating upgrade... Done
+0 upgraded, 0 newly installed, 0 to remove.
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ hostname -I
+172.23.118.45
+
+user@DESKTOP:~$ whoami
+user
+
+[터미널(명령 프롬프트)]
+Connect to Host 입력 예시
+
+user@172.23.118.45
+
+(비밀번호를 묻는 창이 뜨면 우분투 설치 시 정한 비밀번호를 입력한다)
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> ssh-keygen -t ed25519 -C "ai-infra-study"
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (C:\Users\user/.ssh/id_ed25519):
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\user/.ssh/id_ed25519
+Your public key has been saved in C:\Users\user/.ssh/id_ed25519.pub
+
+[터미널(명령 프롬프트)]
+PS C:\Users\user> type $env:USERPROFILE\.ssh\id_ed25519.pub
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... ai-infra-study
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ mkdir -p ~/.ssh && chmod 700 ~/.ssh
+user@DESKTOP:~$ echo "ssh-ed25519 AAAAC3Nza... ai-infra-study" >> ~/.ssh/authorized_keys
+user@DESKTOP:~$ chmod 600 ~/.ssh/authorized_keys
+user@DESKTOP:~$ ls -l ~/.ssh
+total 4
+-rw------- 1 user user 102 Dec  1 15:40 authorized_keys
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch01/04_project/init_project.py
+기준 폴더: D:\ai_infra
+[생성] D:\ai_infra\ch01
+[생성] D:\ai_infra\ch02
+[생성] D:\ai_infra\ch03
+[생성] D:\ai_infra\ch04
+[생성] D:\ai_infra\ch05
+[생성] D:\ai_infra\ch06
+폴더 구성이 끝났습니다.
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> pip install -r ch01/01_environment/requirements.txt
+Collecting psutil==6.1.0
+  Downloading psutil-6.1.0-cp313-cp313-win_amd64.whl (254 kB)
+Collecting requests==2.32.3
+  Downloading requests-2.32.3-py3-none-any.whl (64 kB)
+Successfully installed fastapi-0.115.6 psutil-6.1.0 pydantic-2.10.4 ...
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ cat /etc/os-release | head -2
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+ubuntu@DESKTOP:~$ uname -r
+6.8.0-51-generic
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ grep -E "^(root|daemon|ubuntu)" /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+ubuntu:x:1000:1000:Ubuntu User:/home/ubuntu:/bin/bash
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ sudo groupadd aiteam
+ubuntu@DESKTOP:~$ sudo usermod -aG aiteam,sudo aiops
+ubuntu@DESKTOP:~$ id aiops
+uid=1001(aiops) gid=1001(aiops) groups=1001(aiops),27(sudo),1002(aiteam)
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/01_basic$ echo 'echo "hi"' > hello.sh
+ubuntu@DESKTOP:~/ch02/01_basic$ ./hello.sh
+-bash: ./hello.sh: Permission denied
+ubuntu@DESKTOP:~/ch02/01_basic$ chmod 755 hello.sh && ./hello.sh
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ sudo tail -1 /var/log/auth.log
+Dec  1 14:41:02 DESKTOP sudo:  ubuntu : PWD=/home/ubuntu ;
+    USER=root ; COMMAND=/usr/sbin/adduser aiops
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ pwd
+/home/ubuntu
+ubuntu@DESKTOP:~$ cd /var/log
+ubuntu@DESKTOP:/var/log$ cd ..
+ubuntu@DESKTOP:/var$ cd -
+/var/log
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ sudo grep "error" /var/log/syslog | wc -l
+17
+ubuntu@DESKTOP:~$ cut -d: -f1 /etc/passwd | sort | head -3
+_apt
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ ps -ef | head -4
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 14:01 ?        00:00:02 /sbin/init
+root         688       1  0 14:02 ?        00:00:00 /usr/sbin/sshd -D
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ top
+top - 15:20:44 up 1:19,  1 user,  load average: 0.42, 0.31, 0.19
+%Cpu(s):  8.3 us,  2.1 sy,  0.0 ni, 88.9 id,  0.5 wa,  0.0 hi,  0.2 si
+    PID USER      PR  NI    VIRT    RES  SHR S  %CPU  %MEM     TIME+ COMMAND
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ hostname
+DESKTOP-AI01
+ubuntu@DESKTOP:~$ uname -a
+Linux DESKTOP-AI01 6.8.0-51-generic #52-Ubuntu SMP x86_64 GNU/Linux
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ sudo apt update
+Reading package lists... Done
+12 packages can be upgraded. Run 'apt list --upgradable' to see them.
+ubuntu@DESKTOP:~$ sudo apt install -y htop sysstat tree
+The following NEW packages will be installed:  htop sysstat tree
+Setting up htop (3.3.0-4build1) ...
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/03_service$ AGENT_INTERVAL=1 python3 health_agent.py
+2024-12-01 15:59:27 health_agent 시작 (pid=2077, 주기=1초)
+2024-12-01 15:59:27 load=0.32 1.05 0.86  mem_available=7569MB
+2024-12-01 15:59:28 load=0.30 1.03 0.85  mem_available=7573MB
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ sudo chown -R aiops:aiops /home/aiops/ch02
+ubuntu@DESKTOP:~$ sudo systemctl daemon-reload
+ubuntu@DESKTOP:~$ sudo systemctl enable --now health-agent
+ubuntu@DESKTOP:~$ systemctl status health-agent
+● health-agent.service - AI 서버 상태 기록 에이전트
+     Loaded: loaded (/etc/systemd/system/health-agent.service; enabled)
+     Active: active (running) since Sun 2024-12-01 16:10:22 KST; 2min ago
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ systemctl status health-agent
+× health-agent.service - AI 서버 상태 기록 에이전트
+     Active: failed (Result: exit-code) since Sun 2024-12-01 16:40:11 KST
+    Process: 3620 ExecStart=... (code=exited, status=1/FAILURE)
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ top -bn1 | head -3
+top - 16:52:10 up 2:51,  2 users,  load average: 5.24, 3.18, 1.92
+Tasks: 412 total,   7 running, 405 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 62.4 us, 11.2 sy,  0.0 ni, 10.1 id, 15.8 wa,  0.0 hi,  0.5 si
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ mpstat -P ALL 1 1 | tail -5
+16:55:02  CPU   %usr  %nice   %sys %iowait  %irq  %soft  %idle
+16:55:02  all   62.37   0.00  11.21   15.79  0.00   0.52   10.11
+16:55:02    0   98.00   0.00   2.00    0.00  0.00   0.00    0.00
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ free -h
+               total   used   free  shared  buff/cache  available
+Mem:            15Gi  9.5Gi  2.0Gi    68Mi       3.8Gi      5.2Gi
+Swap:          2.0Gi  512Mi  1.5Gi
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ vmstat 1 3
+procs ---------memory-------- --swap-- ---io--- -----cpu-----
+ r  b   swpd    free   cache   si   so   bi   bo  us sy id wa
+ 7  2 524288 2048000 3800000  120  480 2400 1800  62 11 11 16
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ df -h | grep -v tmpfs
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       252G  238G  2.1G  99% /
+ubuntu@DESKTOP:~$ sudo du -h --max-depth=1 /var/log | sort -rh | head -3
+158G    /var/log
+142G    /var/log/journal
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ ps -eo pid,user,%cpu,%mem,etime,comm --sort=-%cpu | head -4
+    PID USER     %CPU %MEM     ELAPSED COMMAND
+   4102 aiops    96.4 44.3    02:18:40 python3
+   2840 postgres  8.2  5.0 1-03:12:08 postgres
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ pidstat -p 4102 -r 2 3
+17:20:02  UID  PID  minflt/s  majflt/s     VSZ     RSS   %MEM
+17:20:04 1001 4102     82.00      0.00 9820444 7204880  44.30
+17:20:06 1001 4102    140.00     22.50 9820444 7240120  44.52
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~$ python3 ~/ch02/04_resource/res_report.py
+====================================================
+CPU 사용률  :   18.4 %   [정상]
+코어당 부하 :   0.39     [정상]  (코어 4개)
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/05_automation$ ./hello_server.sh
+-bash: ./hello_server.sh: Permission denied
+ubuntu@DESKTOP:~/ch02/05_automation$ chmod +x hello_server.sh
+ubuntu@DESKTOP:~/ch02/05_automation$ ./hello_server.sh
+==============================
+호스트 이름 : DESKTOP-AI01
+현재 시각   : 2024-12-01 17:40:12
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/05_automation$ bash safe_option.sh
+백업 파일을 복사한다
+cp: cannot stat '/tmp/no_such_file.txt': No such file or directory
+   복사에 실패했다. 안전하게 중단한다.
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/05_automation$ chmod +x disk_judge.sh && ./disk_judge.sh
+서버 이름   : DESKTOP-AI01
+현재 시각   : 2024-12-01 17:52:29
+루트 사용률 : 30% (기준 85%)
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/05_automation$ ./loop_func.sh
+--- 서비스 상태 ---
+  ssh : 동작 중
+  cron : 동작 중
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:~/ch02/05_automation$ ./health_check.sh /tmp/report.log
+===== 점검 보고서  DESKTOP-AI01  2024-12-01 18:08:57 =====
+[CPU] 코어 4개 / 1분 부하 1.13 / 코어당 0.28
+[MEM] 전체 8023MB / 가용 7233MB / 사용률 9%
+
+[터미널(명령 프롬프트)]
+ubuntu@DESKTOP:/tmp/testlogs$ touch a.log b.log old.gz
+ubuntu@DESKTOP:/tmp/testlogs$ touch -d '3 days ago' a.log
+ubuntu@DESKTOP:/tmp/testlogs$ touch -d '30 days ago' old.gz
+ubuntu@DESKTOP:/tmp/testlogs$ LOG_DIR=/tmp/testlogs \
+> ~/ch02/05_automation/rotate_logs.sh
+2024-12-01 18:09:10 압축 1건 / 삭제 1건 / 현재 8.0K
+ubuntu@DESKTOP:/tmp/testlogs$ ls
+a.log.gz  b.log
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ip addr show eth0
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP
+    link/ether 00:15:5d:3a:7c:21 brd ff:ff:ff:ff:ff:ff
+    inet 172.28.144.5/20 brd 172.28.159.255 scope global eth0
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ipcalc 192.168.10.25/24
+Address:   192.168.10.25   11000000.10101000.00001010. 00011001
+Network:   192.168.10.0/24    HostMin:  192.168.10.1
+Broadcast: 192.168.10.255     HostMax:  192.168.10.254
+Hosts/Net: 254                Class C, Private Internet
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ip addr show eth0 | grep "inet "
+    inet 172.28.144.5/20 brd 172.28.159.255 scope global eth0
+user@DESKTOP:~$ curl -s https://ifconfig.me/all
+ip_addr: 203.0.113.47
+port: 51822
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ dig example.com A
+;; ANSWER SECTION:
+example.com.            3600    IN      A       93.184.215.14
+;; Query time: 23 msec
+;; SERVER: 10.255.255.254#53(10.255.255.254) (UDP)
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo nano /etc/hosts   # 파일 끝에 아래 줄을 추가
+127.0.0.1       api.local
+user@DESKTOP:~$ ping -c 2 api.local
+64 bytes from api.local (127.0.0.1): icmp_seq=1 ttl=64 time=0.031 ms
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ curl -i -X POST https://httpbin.org/post \
+  -H "Content-Type: application/json" -H "Authorization: Bearer ***" \
+  -d '{"model":"demo","prompt":"안녕"}'
+HTTP/2 200
+  "json": {"model": "demo", "prompt": "안녕"}, "origin": "203.0.113.47"
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ python3 ch03/01_network/api_check.py
+https://httpbin.org/get → 정상 (코드 200, 412.6ms)
+user@DESKTOP:~$ python3 ch03/01_network/api_check.py
+https://httpbin.org/get → 정상 (코드 200, 198.3ms)
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo ss -tulpn
+Netid State  Local Address:Port  Process
+tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=412))
+tcp   LISTEN 127.0.0.1:5432      users:(("postgres",pid=733))
+tcp   LISTEN 0.0.0.0:8000        users:(("python3",pid=1204))
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ping -c 3 8.8.8.8
+3 packets transmitted, 3 received, 0% packet loss
+rtt min/avg/max/mdev = 32.801/33.512/35.147/0.942 ms
+user@DESKTOP:~$ traceroute -n 8.8.8.8
+ 1  172.28.144.1  0.412 ms      3  * * *
+ 4  8.8.8.8      33.102 ms 32.998 ms 33.210 ms
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ nc -zv 127.0.0.1 9999
+nc: connect to 127.0.0.1 port 9999 (tcp) failed: Connection refused
+user@DESKTOP:~$ nc -zv -w 3 192.0.2.10 8000
+nc: connect to 192.0.2.10 port 8000 (tcp) timed out
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ip -br addr
+eth0     UP       172.28.144.5/20
+docker0  DOWN     172.17.0.1/16
+user@DESKTOP:~$ ip -s link show eth0 | tail -2
+    TX: bytes 88210334  packets 201877  errors 0  dropped 0
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo netplan try
+Changes will revert in 120 seconds
+user@server:~$ sudo netplan apply
+user@server:~$ ip -br addr show eth0
+eth0     UP       192.168.10.11/24
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ip route
+default via 172.28.144.1 dev eth0 proto kernel metric 100
+172.28.144.0/20 dev eth0 scope link src 172.28.144.5
+user@DESKTOP:~$ ip route get 8.8.8.8
+8.8.8.8 via 172.28.144.1 dev eth0 src 172.28.144.5
+user@DESKTOP:~$ ip route get 172.28.144.99   → via 없이 직접 전달
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo ip route add 192.168.30.0/24 via 192.168.10.254
+user@server:~$ ip route | grep 192.168.30
+192.168.30.0/24 via 192.168.10.254 dev eth0
+user@server:~$ sudo ip route del 192.168.30.0/24
+user@server:~$ ip route | grep 192.168.30   → 아무것도 나오지 않는다
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo ufw default deny incoming
+user@server:~$ sudo ufw default allow outgoing
+user@server:~$ sudo ufw allow 22/tcp
+user@server:~$ sudo ufw enable
+Firewall is active and enabled on system startup
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo ufw allow 443/tcp comment 'HTTPS 공개'
+user@server:~$ sudo ufw allow from 192.168.10.0/24 to any port 8000 proto tcp
+user@server:~$ sudo ufw status numbered
+[ 2] 443/tcp    ALLOW IN  Anywhere          # HTTPS 공개
+[ 3] 8000/tcp   ALLOW IN  192.168.10.0/24
+
+[터미널(명령 프롬프트)]
+PS C:\Windows\system32> netsh interface portproxy add v4tov4 `
+  listenport=8000 listenaddress=0.0.0.0 connectport=8000 `
+  connectaddress=172.28.144.5
+PS C:\Windows\system32> netsh interface portproxy show v4tov4
+0.0.0.0         8000        172.28.144.5    8000
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo cp ch03/03_proxy/ai-api.conf /etc/nginx/sites-available/
+user@DESKTOP:~$ sudo ln -s /etc/nginx/sites-available/ai-api.conf \
+  /etc/nginx/sites-enabled/
+user@DESKTOP:~$ sudo nginx -t
+nginx: ... /etc/nginx/nginx.conf test is successful
+user@DESKTOP:~$ sudo service nginx reload && curl -s http://api.local/healthz
+ok
+
+[터미널(명령 프롬프트)]
+# 모든 카드에서 듣는다 — 바깥에서 닿을 수 있다
+user@server:~$ uvicorn main:app --host 0.0.0.0 --port 8000
+# 자기 자신만 듣는다 — 프록시가 같은 서버에 있을 때 권장
+user@server:~$ uvicorn main:app --host 127.0.0.1 --port 8000
+user@server:~$ sudo ss -tlnp | grep 8000
+LISTEN 0 2048 127.0.0.1:8000 users:(("uvicorn",pid=2213))
+
+[터미널(명령 프롬프트)]
+user@gpu:~$ sudo ufw default deny incoming
+user@gpu:~$ sudo ufw allow from 192.168.10.0/24 to any port 22 proto tcp
+user@gpu:~$ sudo ufw allow from 192.168.20.11 to any port 8001 proto tcp
+user@gpu:~$ sudo ufw allow from 192.168.10.50 to any port 9400 proto tcp
+user@gpu:~$ sudo ufw enable
+Firewall is active and enabled on system startup
+
+[터미널(명령 프롬프트)]
+user@api:~$ nc -zv 192.168.30.31 5432          # 되어야 정상
+Connection to 192.168.30.31 5432 port [tcp/postgresql] succeeded!
+user@admin:~$ nc -zv -w 3 192.168.30.31 5432   # 막혀야 정상
+nc: connect to 192.168.30.31 port 5432 (tcp) timed out
+user@db:~$ sudo ss -tlnp | grep 5432
+LISTEN 0 200 192.168.30.31:5432 users:(("postgres",pid=901))
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ssh api1
+Last login: Mon Dec  1 09:12:44 2025 from 192.168.10.10
+deploy@api1:~$ hostname -I
+192.168.20.11
+
+[터미널(명령 프롬프트)]
+deploy@proxy:~$ nc -zv 192.168.20.11 8000        # 되어야 정상
+Connection to 192.168.20.11 8000 port [tcp/*] succeeded!
+deploy@proxy:~$ nc -zv -w 3 192.168.30.31 5432   # 막혀야 정상
+nc: connect to 192.168.30.31 port 5432 (tcp) timed out
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ python3 ch03/05_zone/service_map.py
+INFER_URL  = http://192.168.20.21:8001                (기본값)
+DB_HOST    = 192.168.30.31                            (기본값)
+user@DESKTOP:~$ export INFER_URL=http://192.168.20.22:8001
+INFER_URL  = http://192.168.20.22:8001                (환경변수)
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ssh-keygen -t ed25519 -C "deploy@ai-infra"
+Enter passphrase (empty for no passphrase):
+Your identification has been saved in /home/user/.ssh/id_ed25519
+user@DESKTOP:~$ ls -l ~/.ssh/
+-rw------- 1 user user 411 id_ed25519   (개인 키)
+-rw-r--r-- 1 user user 101 id_ed25519.pub (공개 키)
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ssh-copy-id -i ~/.ssh/id_ed25519.pub deploy@192.168.20.11
+Number of key(s) added: 1
+deploy@api1:~$ cat ~/.ssh/authorized_keys
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... deploy@ai-infra
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo cp ch03/06_security/99-hardening.conf \
+  /etc/ssh/sshd_config.d/99-hardening.conf
+user@server:~$ sudo sshd -t && echo $?
+0
+user@server:~$ sudo ufw allow 22022/tcp && sudo systemctl restart ssh
+user@DESKTOP:~$ ssh -p 22022 deploy@192.168.20.11   # 새 창에서 확인
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo adduser admin
+user@server:~$ sudo usermod -aG sudo admin
+user@server:~$ sudo adduser --system --no-create-home \
+  --shell /usr/sbin/nologin aiapp
+user@server:~$ grep -E "^(admin|aiapp):" /etc/passwd
+admin:x:1001:1001::/home/admin:/bin/bash
+aiapp:x:997:997::/nonexistent:/usr/sbin/nologin
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo cp ch03/06_security/deploy-sudo /etc/sudoers.d/deploy
+user@server:~$ sudo chmod 440 /etc/sudoers.d/deploy
+user@server:~$ sudo visudo -c -f /etc/sudoers.d/deploy
+/etc/sudoers.d/deploy: parsed OK
+deploy@server:~$ sudo systemctl restart ssh
+Sorry, user deploy is not allowed to execute this command as root.
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ python3 ch03/06_security/make_fw_rules.py gpu
+# 역할: gpu
+sudo ufw allow from 192.168.20.0/24 to any port 8001 proto tcp
+sudo ufw allow from 10.0.0.0/8 to any port 22022 proto tcp
+sudo ufw --force enable
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo certbot --nginx -d api.example.com
+Successfully received certificate.
+Certificate is saved at: /etc/letsencrypt/live/<도메인>/fullchain.pem
+Key is saved at:         /etc/letsencrypt/live/<도메인>/privkey.pem
+This certificate expires on 2026-03-01.
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo certbot renew --dry-run
+Congratulations, all simulated renewals succeeded
+user@server:~$ systemctl list-timers certbot.timer
+Tue 2025-12-02 03:17:00 KST 13h left   certbot.timer
+user@server:~$ echo | openssl s_client -connect api.example.com:443 \
+  2>/dev/null | openssl x509 -noout -dates   → notAfter=Mar 1 2026
+
+[터미널(명령 프롬프트)]
+user@server:~$ last -n 2
+deploy   pts/0  192.168.10.10  Mon Dec  1 09:12   still logged in
+user@server:~$ sudo grep -c "Failed password" /var/log/auth.log
+0
+user@server:~$ sudo grep "sudo:" /var/log/auth.log | tail -1
+Dec  1 09:15:02 api1 sudo: deploy : USER=root ; COMMAND=... restart ai-api
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo ufw logging low
+user@server:~$ sudo tail -2 /var/log/ufw.log
+[UFW BLOCK] IN=eth0 SRC=185.23.44.9 DST=192.168.20.11 DPT=5432
+[UFW BLOCK] IN=eth0 SRC=185.23.44.9 DST=192.168.20.11 DPT=6379
+
+[터미널(명령 프롬프트)]
+user@server:~$ sudo python3 ch03/08_log/scan_auth.py
+[실패 시도] 서로 다른 출발지 3곳
+  185.23.44.9        412회
+[접속 성공] 7건
+  deploy@192.168.10.10         5회
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python --version
+Python 3.13.1
+PS D:\ai_infra> py -0
+ -V:3.13 *        Python 3.13 (64-bit)
+ -V:3.11          Python 3.11 (64-bit)
+PS D:\ai_infra> where.exe python
+C:\Users\user\AppData\Local\Programs\Python\Python313\python.exe
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch04\01_env\check_python.py
+버전        : 3.13.1 (final)
+실행 파일   : C:\Users\user\AppData\...\Python313\python.exe
+패키지 위치 : C:\...\Python313\Lib\site-packages
+[정상] 3.13 이상이므로 실습을 진행할 수 있다.
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python -m venv .venv
+PS D:\ai_infra> .\.venv\Scripts\Activate.ps1
+(.venv) PS D:\ai_infra> python ch04\01_env\check_python.py
+실행 파일   : D:\ai_infra\.venv\Scripts\python.exe
+패키지 위치 : D:\ai_infra\.venv\Lib\site-packages
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\01_env\venv_info.py
+가상환경 여부   : 예
+가상환경 이름   : .venv
+sys.prefix      : D:\ai_infra\.venv
+sys.base_prefix : C:\Users\user\AppData\...\Python313
+VIRTUAL_ENV     : D:\ai_infra\.venv
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\01_env\show_packages.py
+psutil    7.0.0
+requests  2.32.3
+fastapi   미설치
+uvicorn   0.34.0
+pydantic  2.10.4
+설치 명령: pip install fastapi
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> cd ch04\01_env
+(.venv) PS ...\01_env> python -c "import opstool; print(opstool.describe())"
+log_dir   : D:\ai_infra\logs
+cpu_warn  : 80.0
+mem_warn  : 85.0
+disk_warn : 90.0
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\01_env\init_ops_project.py
+[폴더] opstool
+[폴더] scripts
+[폴더] api
+[폴더] logs
+[폴더] reports
+[파일] .gitignore
+(.venv) PS D:\ai_infra> python ch04\01_env\init_ops_project.py
+        ... (폴더 부분 생략) ...
+[유지] .gitignore (이미 있음)
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\02_sysinfo\os_info.py
+  운영체제      : Windows 11
+  처리구조      : AMD64
+  호스트이름     : DESKTOP-AI
+  로그인계정     : user
+  논리CPU수    : 8
+  수집시각      : 2026-12-01 14:18:05
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ python3 ch04/02_sysinfo/cpu_usage.py
+전체 CPU :  23.4%  ■■■■■■■□□□□□□□□□□□□□□□□□□□□□□□
+  코어 0  :  41.0%  ■■■■■■■■■■■■□□□□□□□□□□□□□□□□□□
+  코어 1  :  12.0%  ■■■□□□□□□□□□□□□□□□□□□□□□□□□□□□
+논리 4개 / 물리 2개
+평균 부하 : 0.54 / 0.45 / 0.59
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ python3 ch04/02_sysinfo/cpu_stdlib.py
+  1회차:   4.5%
+  2회차:  23.8%
+  3회차:   1.0%
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\02_sysinfo\mem_usage.py
+전체 메모리 :    15.86 GB
+사용 가능   :     8.15 GB
+사용률      :     48.6 %   [정상]
+스왑 사용률 :      3.2 %   [정상]
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ python3 ch04/02_sysinfo/disk_net.py
+  /dev/sda2     /                  251.0 GB   61.2%
+  /dev/sda1     /boot/efi            0.5 GB    4.1%
+  /dev/sdb1     /data              931.5 GB   22.8%
+  lo          : 127.0.0.1
+  eth0        : 172.23.118.45
+  수신 14.6 KB/s / 송신 3.2 KB/s
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\02_sysinfo\monitor.py
+[2026-12-01T14:21:08] DESKTOP-AI
+  cpu     :  23.4%  (기준 80.0%)
+  memory  :  48.6%  (기준 85.0%)
+  disk    :  61.2%  (기준 90.0%)
+[판정] 정상
+결과 저장: reports\snapshot_20261201_142109.json
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ python3 ch04/03_automation/run_cmd.py
+[성공] /usr/bin/python3 --version → 종료 코드 0
+    Python 3.13.1
+[실패] not_exist_cmd → 명령을 찾을 수 없다
+[실패] ls /no/such/folder → 종료 코드 2
+    ls: cannot access '/no/such/folder': No such file or directory
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\03_automation\path_tools.py
+  work_sample\logs\app.log       14 B  12-01 16:40
+  work_sample\logs\error.log     12 B  12-01 16:40
+이름 app.log / 확장자 .log / 부모 work_sample\logs
+로그 2개, 합계 26 바이트
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\03_automation\disk_clean.py
+전체 476.3 GB / 여유 184.7 GB (61.2% 사용)
+[이동] app-2026-11-21.log
+압축 생성: logs_backup.zip (156 바이트)
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\03_automation\health_check.py
+  [PASS] cpu 사용률 23.4%
+  [PASS] memory 사용률 48.6%
+  [PASS] disk 사용률 61.2%
+  [FAIL] 127.0.0.1:22 닫힘
+  [FAIL] 127.0.0.1:80 닫힘
+  [FAIL] 127.0.0.1:8000 닫힘
+ 결과: 3/6 항목 통과
+(.venv) PS D:\ai_infra> echo $LASTEXITCODE
+1
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\03_automation\safe_runner.py
+16:36:45 [INFO    ] 작업 성공: 디스크 확인 | 여유 184.7 GB
+16:36:45 [ERROR   ] 작업 실패: 설정 파일 읽기 | 파일 없음 → 없는파일.conf
+16:36:45 [INFO    ] 전체 2개 중 1개 성공
+(.venv) PS D:\ai_infra> type logs\runner.log
+16:36:45 [INFO    ] 작업 성공: 디스크 확인 | 여유 184.7 GB
+16:36:45 [ERROR   ] 작업 실패: 설정 파일 읽기 | 파일 없음 → 없는파일.conf
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\04_network\socket_echo.py
+[서버] 127.0.0.1:56110 → PING
+[클라이언트] PONG: PING
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\04_network\port_check.py
+localhost 주소 : 127.0.0.1
+  운영 API    127.0.0.1     8000  열림      1.2 ms
+  SSH       127.0.0.1       22  닫힘      0.0 ms
+  HTTP      127.0.0.1       80  닫힘      0.0 ms
+  외부 DNS    8.8.8.8         53  열림     31.4 ms
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\04_network\response_time.py
+  1회차:    1.70 ms
+  2회차:    0.26 ms
+  3회차:    0.20 ms
+  4회차:    0.21 ms
+  5회차:    0.17 ms
+  성공 5/5  최소 0.17 / 평균 0.51 / 최대 1.70 ms
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\04_network\http_get.py
+상태 200 OK / 6.3 ms / application/json
+  status    : ok
+  service   : ai-infra-api
+  version   : 0.1.0
+[실패] 응답 코드 404
+[실패] 서버에 연결할 수 없다: http://127.0.0.1:9999/health
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra> python ch04\04_network\api_watch.py
+  운영 API    UP      200     2.7  OK
+  없는 경로     WARN    404     1.8  File not found
+  꺼진 서버     DOWN      -       -  ConnectionError
+ 정상 1개 / 전체 3개
+ 보고서 저장: reports\api_watch.json
+
+[터미널(명령 프롬프트)]
+(.venv) PS D:\ai_infra\ch04\05_api> uvicorn hello_api:app --reload
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Application startup complete.
+INFO:     127.0.0.1:51832 - "GET /ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51833 - "GET /echo/ok?times=3 HTTP/1.1" 200 OK
+
+[터미널(명령 프롬프트)]
+(.venv) PS ...\05_api> python check_models.py
+기본값   : {"status":"ok","service":"ai-infra-api","checked_at":"2026-12-01T16:41:38.435325"}
+자동 변환: 37.5 float
+  거부 cpu: Input should be less than or equal to 100
+  거부 memory: Input should be a valid number, unable to parse string
+
+[터미널(명령 프롬프트)]
+(.venv) PS ...\05_api> curl http://127.0.0.1:8000/health
+{"status":"ok","service":"ai-infra-api","checked_at":"2026-12-01T16:41:38"}
+(.venv) PS ...\05_api> curl http://127.0.0.1:8000/status
+{"host":"DESKTOP-AI","uptime_sec":42,"overall":"OK",
+ "detail":{"cpu":{"value":23.4,"limit":80.0,"state":"OK"},
+ "memory":{"value":48.6,"limit":85.0,"state":"OK"},
+ "disk":{"value":61.2,"limit":90.0,"state":"OK"}}}
+
+[터미널(명령 프롬프트)]
+(.venv) PS ...\05_api> curl http://127.0.0.1:8000/resource
+{"host":"DESKTOP-AI","cpu":23.4,"memory":48.6,"disk":61.2}
+(.venv) PS ...\05_api> curl http://127.0.0.1:8000/resource?path=X:\\
+{"detail":"없는 경로이다: X:\\"}
+(.venv) PS ...\05_api> curl -X POST http://127.0.0.1:8000/threshold -H "Content-Type: application/json" -d "{\"cpu\": 70}"
+{"updated":true,"threshold":{"cpu":70.0,"memory":85.0,"disk":90.0}}
+
+[터미널(명령 프롬프트)]
+(.venv) PS ...\05_api> python json_server.py
+운영 정보 서버 시작: http://127.0.0.1:8010/health
+
+(.venv) PS ...\05_api> python fetch_status.py
+[생존 확인] 200 {'status': 'ok', 'uptime_sec': 12}
+ DESKTOP-AI 운영 정보
+  cpu      23.4%  ■■■■□□□□□□□□□□□□□□□□
+  memory   48.6%  ■■■■■■■■■□□□□□□□□□□□
+  disk     61.2%  ■■■■■■■■■■■■□□□□□□□□
+[없는 경로] 404 {'detail': '없는 경로이다: /resource/none'}
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ tail -n 3 /var/log/nginx/access.log
+10.0.1.24 - - [11/Mar/2026:09:12:38 +0900] "POST /v1/chat HTTP/1.1" 200 1842 "-" "python-requests/2.32.3"
+10.0.1.31 - - [11/Mar/2026:09:12:41 +0900] "POST /v1/chat HTTP/1.1" 500 162 "-" "python-requests/2.32.3"
+10.0.1.24 - - [11/Mar/2026:09:12:45 +0900] "GET /healthz HTTP/1.1" 200 2 "-" "kube-probe/1.29"
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ tail -n 4 /var/log/nginx/error.log
+2026/03/11 09:12:41 [error] 1182#1182: *9471 upstream timed out (110: Connection timed out)
+  while reading response header from upstream, client: 10.0.1.31,
+  server: ai.example.com, request: "POST /v1/chat HTTP/1.1",
+  upstream: "http://127.0.0.1:8001/v1/chat", host: "ai.example.com"
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/01_basics/log_line_demo.py
+[1] 텍스트 형식
+2026-03-11T09:12:41 ERROR    ai.infer 추론 실패 - GPU 메모리 부족
+[2] 키=값 형식
+ts=2026-03-11T09:12:41 level=ERROR logger=ai.infer model=llm-7b req_id=A317
+elapsed_ms=4821 msg=추론 실패 - GPU 메모리 부족
+[3] JSON 형식
+{"ts": "2026-03-11T09:12:41", "level": "ERROR", "logger": "ai.infer",
+ "model": "llm-7b", "req_id": "A317", "elapsed_ms": 4821,
+ "msg": "추론 실패 - GPU 메모리 부족"}
+JSON에서 바로 꺼낸 값 : llm-7b 4821 ms
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo mkdir -p /var/log/journal
+user@DESKTOP:~$ sudo systemctl restart systemd-journald
+user@DESKTOP:~$ journalctl --disk-usage
+Archived and active journals take up 40.0M in the file system.
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ journalctl -n 4
+Mar 11 09:12:33 DESKTOP systemd[1]: Started ai-infer.service - AI Inference API.
+Mar 11 09:12:35 DESKTOP ai-infer[1182]: INFO  모델 적재 시작 model=llm-7b
+Mar 11 09:12:58 DESKTOP ai-infer[1182]: INFO  모델 적재 완료 elapsed=23.4s
+Mar 11 09:13:41 DESKTOP ai-infer[1182]: ERROR 추론 실패 req=A317 CUDA out of memory
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ journalctl -u ai-infer -p 3 --since "2026-03-10 20:00" \
+                --until "2026-03-10 21:00" --no-pager
+Mar 10 20:14:08 DESKTOP ai-infer[1182]: ERROR 추론 실패 req=B204 CUDA out of memory
+Mar 10 20:14:12 DESKTOP ai-infer[1182]: ERROR 추론 실패 req=B207 CUDA out of memory
+Mar 10 20:14:19 DESKTOP ai-infer[1182]: ERROR 추론 실패 req=B213 CUDA out of memory
+Mar 10 20:31:55 DESKTOP ai-infer[1182]: ERROR DB 연결 실패 req=B318 timed out
+-- 4 entries --
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ journalctl -u ai-infer -n 1 -o json-pretty --no-pager
+{  "PRIORITY" : "3",      "_HOSTNAME" : "DESKTOP",
+   "_SYSTEMD_UNIT" : "ai-infer.service",   "_PID" : "1182",
+   "_UID" : "1000",
+   "MESSAGE" : "ERROR 추론 실패 req=A317 CUDA out of memory"  }
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ ls -lh /var/log
+-rw-r----- 1 syslog adm    412K Mar 11 09:21 auth.log
+drwxr-sr-x 3 root   systemd-journal 4.0K Mar  2 08:11 journal
+drwxr-xr-x 2 root   adm    4.0K Mar 11 00:00 nginx
+-rw-r----- 1 syslog adm    1.2M Mar 11 09:21 syslog
+-rw-r----- 1 syslog adm    318K Mar 10 00:00 syslog.1
+-rw-r----- 1 syslog adm     42K Mar  9 00:00 syslog.2.gz
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ du -sh /var/log/* | sort -rh | head -3
+40M     /var/log/journal
+1.2M    /var/log/syslog
+856K    /var/log/kern.log
+user@DESKTOP:~$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc       1007G   18G  938G   2% /
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ wc -l ch05/logs/app.log
+60 ch05/logs/app.log
+user@DESKTOP:~/ai_infra$ tail -n 3 ch05/logs/app.log
+2026-03-11 09:20:45 WARNING  ai.infer  응답 지연 req=A858 elapsed=2268ms
+2026-03-11 09:21:16 ERROR    ai.infer  추론 실패 req=A265 CUDA out of memory
+2026-03-11 09:21:50 INFO     ai.infer  요청 처리 완료 req=A640 elapsed=3063ms
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ grep "ERROR" ch05/logs/app.log | head -2
+2026-03-11 09:00:21 ERROR    ai.db     DB 연결 실패 req=A504 Connection timed out
+2026-03-11 09:03:37 ERROR    ai.infer  추론 실패 req=A396 CUDA out of memory
+user@DESKTOP:~/ai_infra$ grep -c "ERROR" ch05/logs/app.log
+17
+user@DESKTOP:~/ai_infra$ grep -m1 -A 1 "CUDA" ch05/logs/app.log
+2026-03-11 09:03:37 ERROR    ai.infer  추론 실패 req=A396 CUDA out of memory
+2026-03-11 09:04:04 INFO     ai.infer  요청 처리 완료 req=A220 elapsed=4776ms
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~/ai_infra$ awk '{print $3}' ch05/logs/app.log | sort | uniq -c | sort -rn
+     38 INFO
+     17 ERROR
+      5 WARNING
+user@DESKTOP:~/ai_infra$ grep -o "req=[A-Z0-9]*" ch05/logs/app.log \
+                        | sort | uniq -c | sort -rn | head -2
+      2 req=A254
+      1 req=A996
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ cat /etc/logrotate.d/nginx
+/var/log/nginx/*.log {
+        daily                 missingok
+        rotate 14             compress
+        delaycompress         notifempty
+        create 0640 www-data adm
+        postrotate
+                invoke-rc.d nginx rotate >/dev/null 2>&1
+        endscript
+}
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ cat /etc/logrotate.d/ai-infer
+/var/log/ai-infer/*.log {
+        daily        rotate 30        compress
+        copytruncate            create 0640 user adm
+}
+user@DESKTOP:~$ sudo logrotate -d /etc/logrotate.d/ai-infer
+reading config file /etc/logrotate.d/ai-infer
+rotating pattern: /var/log/ai-infer/*.log  after 1 days (30 rotations)
+  Now: 2026-03-11 09:25     Last rotated at 2026-03-11 00:00
+  log does not need rotating (not a day ago yet)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/03_logging/basic_log.py
+2026-03-11 09:12:35 INFO     root 모델 적재 완료 model=llm-7b
+2026-03-11 09:12:35 WARNING  root 응답 지연 req=A402 elapsed=4168ms
+2026-03-11 09:12:35 ERROR    root 추론 실패 req=A317 CUDA out of memory
+2026-03-11 09:12:35 CRITICAL root 모델 파일을 찾을 수 없어 서비스를 시작할 수 없음
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/03_logging/logger_handler.py
+[WARNING] 응답 지연 req=A402 elapsed=4168ms
+[ERROR] 추론 실패 req=A317 CUDA out of memory
+--- 기록 끝. 파일을 확인해 보자 ---
+PS D:\ai_infra> type ch05\logs\service.log
+2026-03-11 09:12:35 INFO     ai.infer     요청 수신 req=A401 len=238
+2026-03-11 09:12:35 WARNING  ai.infer     응답 지연 req=A402 elapsed=4168ms
+2026-03-11 09:12:35 ERROR    ai.infer     추론 실패 req=A317 CUDA out of memory
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/03_logging/json_formatter.py
+{"ts": "2026-03-11T09:12:35", "level": "INFO", "logger": "ai.infer",
+ "msg": "요청 처리 완료 req=A401 elapsed=842ms"}
+{"ts": "2026-03-11T09:12:38", "level": "WARNING", "logger": "ai.infer",
+ "msg": "응답 지연 req=A402 elapsed=4168ms"}
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/03_logging/file_log.py
+2026-03-11 09:12:35 INFO     ai.infer   서비스 시작 version=1.4.0
+2026-03-11 09:12:35 INFO     ai.infer   모델 적재 시작 path=ch05/models/llm-7b.safetensors
+2026-03-11 09:12:35 ERROR    ai.infer   모델 파일을 찾을 수 없음 path=ch05/models/llm-7b.safetensors
+Traceback (most recent call last):
+  File "D:\ai_infra\ch05\03_logging\file_log.py", line 23, in load_model
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'ch05/models/llm-7b.safetensors'
+2026-03-11 09:12:35 WARNING  ai.infer   GPU 메모리 사용률 87% - 임계치 근접
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/03_logging/timed_rotate.py
+기록이 끝났다. 만들어진 파일 목록:
+  rotate.log                       144 bytes
+  rotate.log.2026-03-11_09-12-25   144 bytes
+  rotate.log.2026-03-11_09-12-31   144 bytes
+  rotate.log.2026-03-11_09-12-37   144 bytes
+PS D:\ai_infra> type ch05\logs\rotate.log
+09:12:43 INFO     요청 처리 완료 req=R010
+09:12:45 INFO     요청 처리 완료 req=R011
+09:12:47 INFO     요청 처리 완료 req=R012
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ lsblk
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sdc      8:32   0  1007G  0 disk /
+sdd      8:48   0   500G  0 disk
+user@DESKTOP:~$ sudo mkfs.ext4 /dev/sdd
+mke2fs 1.47.0 (5-Feb-2023)
+Creating filesystem with 131072000 4k blocks and 32768000 inodes ... done
+user@DESKTOP:~$ sudo mkdir -p /data && sudo mount /dev/sdd /data
+user@DESKTOP:~$ df -h /data
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd        492G   28K  467G   1% /data
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ tree -L 3 /data/models
+/data/models
+└── llm-7b
+    ├── 1.4.0   (model.safetensors, config.json, MANIFEST.json)
+    ├── 1.5.0
+    └── current -> 1.4.0
+user@DESKTOP:~$ cd /data/models/llm-7b && ln -sfn 1.5.0 current
+user@DESKTOP:/data/models/llm-7b$ ls -l current
+lrwxrwxrwx 1 user user 5 Mar 11 09:30 current -> 1.5.0
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/04_storage/check_storage.py
+[디스크] 전체 252.0 GB / 사용 12.4 GB / 여유 29.6 GB
+         사용률 4.9%  -> 정상
+[폴더별 사용량]
+  ch05/models                3개      640.0 KB
+  ch05/logs                 10개       55.2 KB
+  ch05/datasets                 (없음)
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ tree -L 3 /data/datasets
+/data/datasets
+├── raw
+│   ├── 2026-02-01
+│   └── 2026-03-01
+├── processed
+│   └── v1   (train.jsonl, valid.jsonl, DATASET.md)
+└── artifacts
+    └── llm-7b-1.4.0   (metrics.json)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/04_storage/backup_models.py
+[백업 시작] ch05\models -> ch05\backup\20260311_093012
+  embed-small.bin        131,072 bytes  체크섬 일치
+  llm-7b.bin             524,288 bytes  체크섬 일치
+  llm-7b.json                 38 bytes  체크섬 일치
+[보관 정책 적용]
+현재 보관 중인 백업 1개
+(같은 명령을 세 번 더 실행하면 네 번째에서)
+  [삭제] 오래된 백업 20260311_093012
+현재 보관 중인 백업 3개
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/05_analysis/make_sample_log.py
+샘플 로그 생성: ch05\logs\sample.log (300줄)
+기간: 2026-03-11 09:00:02 ~ 2026-03-11 09:54:37
+PS D:\ai_infra> type ch05\logs\sample.log | more
+2026-03-11 09:00:02 INFO     ai.api    요청 수신 req=A4818 len=2438
+2026-03-11 09:00:13 ERROR    ai.api    입력 검증 실패 req=A8982 ValidationError
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/05_analysis/find_errors.py
+전체 300줄을 읽었다.
+[레벨별 건수]
+  INFO        207건  69.0%  ##################################
+  ERROR        67건  22.3%  ###########
+  WARNING      21건   7.0%  ####
+  CRITICAL      5건   1.7%  #
+[오류 합계] 72건 (전체의 24.0%)
+[오류를 낸 모듈]  ai.infer 28건, ai.db 23건, ai.api 21건
+[10분 단위 오류 분포]
+  09:00~ 14건, 09:10~ 13건, 09:20~ 16건,
+  09:30~  9건, 09:40~ 13건, 09:50~  7건   (막대는 지면 관계로 생략)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python
+>>> import re
+>>> text = open('ch05/logs/sample.log', encoding='utf-8').read()
+>>> re.findall(r'req=(A\d{4})', text)[:4]
+['A4818', 'A8982', 'A7189', 'A2963']
+>>> len(re.findall(r'req=(A\d{4})', text))
+300
+>>> m = re.match(r'^(\S+ \S+)\s+([A-Z]+)\s+(\S+)\s+(.+)$', text.splitlines()[1])
+>>> m.groups()
+('2026-03-11 09:00:13', 'ERROR', 'ai.api', '입력 검증 실패 req=A8982 ValidationError')
+>>> sorted(set(re.findall(r'\b([A-Z][A-Za-z]+Error)\b', text)))
+['FileNotFoundError', 'ValidationError']
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/05_analysis/parse_log.py
+[읽기] 성공 300줄 / 형식 불일치 0줄
+[기간] 09:00:02 ~ 09:54:37 (55분), 분당 평균 5.5줄
+[응답 시간] 145건  최소 115ms  최대 8962ms  중앙값 3800ms  상위 5% 8522ms
+[저장] ch05\logs\parsed.csv (300행)
+PS D:\ai_infra> type ch05\logs\parsed.csv | more
+ts,level,logger,msg,req,elapsed_ms
+2026-03-11 09:00:02,INFO,ai.api,요청 수신 req=A4818 len=2438,A4818,0
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/05_analysis/classify_errors.py
+분석 대상 300줄 중 오류 72건
+유형             건수   비율   1차 조치
+DB 연결 실패         23건  31.9%   DB 상태 확인
+GPU 메모리 부족       23건  31.9%   동시 처리 수 축소
+입력 검증 실패         21건  29.2%   입력 규칙 안내
+모델 파일 문제          5건   6.9%   모델 경로·권한 확인
+대표 사례: 2026-03-11 09:00:47 ERROR ai.db DB 연결 실패 req=A2836 Connection timed out
+[결론] 'DB 연결 실패'이 전체 오류의 31.9%를 차지한다.
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch05/05_analysis/incident_history.py
+오류 72건을 장애 3건으로 묶었다.
+장애 번호           시작      지속   건수  최고레벨  관련 모듈
+--------------------------------------------------------------------
+INC-20260311-01   09:00:13    9.2분   14건  ERROR    ai.api,ai.db,ai.infer
+INC-20260311-02   09:13:09   27.4분   40건  CRITICAL ai.api,ai.db,ai.infer
+INC-20260311-03   09:44:13    9.3분   18건  ERROR    ai.api,ai.db,ai.infer
+가장 큰 장애: INC-20260311-02 (40건 / 27.4분)
+
+[터미널(명령 프롬프트)]
+PS D:\ai_infra> python ch06/01_design/sizing.py
+하루 총 요청 300,000건 / 평균 3.47 건/초
+  피크 RPS         27.78 건/초
+  작업자 수               15 개
+  CPU                 8 코어
+  메모리                11 GB
+  대역폭            5.21 Mbps
+  디스크               494 GB
+
+[터미널(명령 프롬프트)]
+user@ai-web-01:~$ sudo ufw default deny incoming
+Default incoming policy changed to 'deny'
+user@ai-web-01:~$ sudo ufw allow 80/tcp
+Rule added
+user@ai-web-01:~$ sudo ufw allow from 10.0.0.0/8 to any port 22
+Rule added
+user@ai-web-01:~$ sudo ufw enable && sudo ufw status numbered
+Status: active
+[ 1] 80/tcp               ALLOW IN    Anywhere
+[ 2] 22/tcp               ALLOW IN    10.0.0.0/8
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ hostnamectl | head -4
+ Static hostname: DESKTOP-AI
+  Virtualization: wsl
+Operating System: Ubuntu 24.04.1 LTS
+user@DESKTOP:~$ nproc && free -h | head -2
+8
+               total        used        free      available
+Mem:            15Gi       1.2Gi        13Gi            14Gi
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo apt update && sudo apt upgrade -y
+0 upgraded, 0 newly installed, 0 to remove.
+user@DESKTOP:~$ sudo apt install -y python3.13 python3.13-venv \
+                   build-essential curl nginx postgresql
+Setting up python3.13-venv ... nginx ... postgresql-16 ...
+user@DESKTOP:~$ sudo timedatectl set-timezone Asia/Seoul && date
+Mon Dec  1 09:12:03 KST 2026
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo useradd -r -s /usr/sbin/nologin aiops
+user@DESKTOP:~$ sudo mkdir -p /opt/ai-ops /var/log/ai-ops
+user@DESKTOP:~$ sudo chown -R aiops:aiops /opt/ai-ops /var/log/ai-ops
+user@DESKTOP:~$ ls -ld /var/log/ai-ops
+drwxr-xr-x 2 aiops aiops 4096 Dec  1 09:15 /var/log/ai-ops
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ mkdir -p ~/ai_infra/ch06/02_server && cd ~/ai_infra
+user@DESKTOP:~/ai_infra$ python3.13 -m venv .venv
+user@DESKTOP:~/ai_infra$ source .venv/bin/activate
+(.venv) user@DESKTOP:~/ai_infra$ which python && python --version
+/home/user/ai_infra/.venv/bin/python
+Python 3.13.1
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ pip install -r ch06/02_server/requirements.txt
+Collecting fastapi==0.115.6
+Successfully installed fastapi-0.115.6 psutil-6.1.0 psycopg-3.2.3
+  pydantic-2.10.4 uvicorn-0.34.0 ...
+
+[터미널(명령 프롬프트)]
+(.venv) ...02_server/app$ python config.py
+서비스 : AI 운영 API 1.0.0
+주소   : http://127.0.0.1:8000
+DB     : host=127.0.0.1 port=5432 dbname=ai_ops user=ai_ops password=****
+(.venv) ...$ APP_PORT=9000 DB_NAME=ai_ops_prod python config.py
+주소   : http://127.0.0.1:9000
+DB     : host=127.0.0.1 port=5432 dbname=ai_ops_prod user=ai_ops password=****
+
+[터미널(명령 프롬프트)]
+(.venv) ...02_server/app$ python service.py
+[긍정] 점수   1.6 신뢰도 0.82 근거 ['좋', '빠르']
+[부정] 점수  -2.2 신뢰도 0.94 근거 ['실망', '느리', '불편']
+[중립] 점수     0 신뢰도 0.5 근거 []
+예외 처리 확인: 문장은 300자까지만 처리한다.
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra/ch06/02_server$ uvicorn app.main:app \
+    --host 0.0.0.0 --port 8000 --workers 2
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+(새 터미널에서) $ curl http://127.0.0.1:8000/health
+{"status":"ok","version":"1.0.0","uptime_sec":128.4}
+$ curl -X POST http://127.0.0.1:8000/api/v1/predict \
+    -H "Content-Type: application/json" -d '{"text":"정말 좋고 최고예요"}'
+{"label":"긍정","score":2.2,"matched":["좋","최고"],"confidence":0.94}
+$ curl -X POST ... -d '{"text":""}'   (빈 문장을 보내면)
+{"detail":[{"type":"string_too_short","loc":["body","text"]}]}
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo service postgresql start
+ * Starting PostgreSQL 16 database server    [ OK ]
+user@DESKTOP:~$ sudo -u postgres psql
+postgres=# CREATE USER ai_ops WITH PASSWORD 'ops-pass-2026';
+CREATE ROLE
+postgres=# CREATE DATABASE ai_ops OWNER ai_ops;
+CREATE DATABASE
+postgres=# \q
+
+[터미널(명령 프롬프트)]
+(.venv) ...02_server/app$ DB_PASSWORD=ops-pass-2026 python database.py
+접속 문자열 : host=127.0.0.1 port=5432 dbname=ai_ops user=ai_ops password=****
+연결 결과   : 성공 / PostgreSQL 16.4 (Ubuntu 16.4)
+
+(드라이버가 없거나 DB가 꺼져 있을 때)
+연결 결과   : 실패 / psycopg 드라이버가 설치되지 않았다.
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ psql -h 127.0.0.1 -U ai_ops -d ai_ops
+ai_ops=> SELECT id, created_at, label, text_len, took_ms
+ai_ops->   FROM request_log ORDER BY id DESC LIMIT 3;
+ id |     created_at      | label | text_len | took_ms
+----+---------------------+-------+----------+---------
+  3 | 2026-12-01 09:18:02 | 중립  |       12 |    0.01
+  2 | 2026-12-01 09:17:44 | 부정  |       25 |    0.02
+  1 | 2026-12-01 09:17:20 | 긍정  |       18 |    0.01
+(3 rows)
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo cp ~/ai_infra/ch06/02_server/nginx/ai-ops.conf \
+                    /etc/nginx/sites-available/
+user@DESKTOP:~$ sudo ln -sf /etc/nginx/sites-available/ai-ops.conf \
+                    /etc/nginx/sites-enabled/ai-ops.conf
+user@DESKTOP:~$ sudo rm -f /etc/nginx/sites-enabled/default
+user@DESKTOP:~$ sudo nginx -t
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+user@DESKTOP:~$ sudo service nginx reload && curl -i http://127.0.0.1/health
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+
+{"status":"ok","version":"1.0.0","uptime_sec":842.7}
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo cp ~/ai_infra/ch06/02_server/systemd/*.service \
+                    /etc/systemd/system/
+user@DESKTOP:~$ sudo systemctl daemon-reload
+user@DESKTOP:~$ sudo systemctl enable --now ai-ops-api
+Created symlink /etc/systemd/system/multi-user.target.wants/ai-ops-api.service
+user@DESKTOP:~$ systemctl is-active ai-ops-api
+active
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ top -bn1 | head -4
+top - 09:30:12 up  2:14,  1 user,  load average: 0.42, 0.13, 0.04
+%Cpu(s):  1.5 us,  0.4 sy,  0.0 ni, 98.0 id,  0.1 wa
+MiB Mem :  16040.2 total,  13820.4 free,  1245.8 used,  1198.0 buff/cache
+MiB Swap:   4096.0 total,   4096.0 free,     0.0 used.
+
+[터미널(명령 프롬프트)]
+(.venv) user@DESKTOP:~/ai_infra$ python
+>>> import psutil
+>>> psutil.cpu_percent(interval=1.0), psutil.cpu_count(logical=True)
+(1.5, 8)
+>>> mem = psutil.virtual_memory(); round(mem.total / 1024**3, 2), mem.percent
+(15.66, 7.8)
+>>> exit()
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc        251G   72G  167G  31% /
+/dev/sdd        251G   12G  227G   5% /var/log
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ cat /proc/net/dev | head -4
+Inter-|   Receive                          |  Transmit
+ face |bytes    packets errs drop fifo frame|bytes    packets errs drop
+    lo: 1843204    2184    0    0    0     0  1843204    2184    0    0
+  eth0: 18429104   14820    0    0    0     0  2203915    9140    0    0
+
+[터미널(명령 프롬프트)]
+(.venv) user@DESKTOP:~/ai_infra$ python ch06/03_collect/collector.py
+수집 시각 : 2026-12-01T15:45:25 / 호스트 DESKTOP-AI
+CPU       : 0.5% / 8코어 / 부하 0.42
+메모리    : 1.45/15.66 GB (9.3%)
+디스크    : / 여유 167.0 GB (31.0%)
+네트워크  : 송신 2.1 MB / 수신 1.76 MB
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra/ch06/03_collect$ python storage.py
+JSON 저장: metrics_20261201_154540.json (520 바이트)
+CSV  저장: metrics_20261201.csv (2줄)
+(.venv) ...$ python storage.py
+CSV  저장: metrics_20261201.csv (3줄)
+(.venv) ...$ head -3 data/metrics_20261201.csv
+collected_at,hostname,cpu_percent,load_1min,mem_percent,disk_percent,...
+2026-12-01T15:45:39,DESKTOP-AI,0.5,0.33,9.2,31.0,167.0,1.85
+2026-12-01T15:45:40,DESKTOP-AI,1.0,0.30,9.1,31.0,167.0,1.85
+
+[터미널(명령 프롬프트)]
+(.venv) ...03_collect$ python agent.py --interval 2 --count 3
+수집 간격 2초 / 횟수 3 으로 시작한다.
+[  1] 2026-12-01T15:45:51  CPU  13.4%  MEM   9.4%  DISK  31.0%
+[  2] 2026-12-01T15:45:54  CPU   0.5%  MEM   9.3%  DISK  31.0%
+[  3] 2026-12-01T15:45:57  CPU   0.5%  MEM   9.2%  DISK  31.0%
+총 3회 수집하고 종료한다.
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ sudo systemctl enable --now ai-ops-agent
+user@DESKTOP:~$ tail -3 /var/log/ai-ops/agent.log
+[ 12] 2026-12-01T09:42:00  CPU   2.1%  MEM   9.4%  DISK  31.0%
+[ 13] 2026-12-01T09:43:00  CPU   1.8%  MEM   9.4%  DISK  31.0%
+[ 14] 2026-12-01T09:44:00  CPU   2.4%  MEM   9.5%  DISK  31.0%
+
+[터미널(명령 프롬프트)]
+user@DESKTOP:~$ find /opt/ai-ops/03_collect/data -name "*.json" -mtime +7
+/opt/ai-ops/03_collect/data/metrics_20261120_031500.json
+(목록을 눈으로 확인한 뒤 -delete 를 붙여 지운다)
+user@DESKTOP:~$ du -sh /opt/ai-ops/03_collect/data
+48M     /opt/ai-ops/03_collect/data
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ python ch06/04_ops/server_status.py
+==========================================================
+ 서버 상태  2026-12-01T09:46:15  (DESKTOP-AI)  가동 0일 2시간 6분
+ CPU    1.5% [....................] 8코어 부하 0.24
+ MEM    9.0% [##..................] 1.41/15.66 GB
+ DISK  31.0% [######..............] 여유 167.0 GB
+ 메모리 상위 : uvicorn 2.5%, postgres 0.4%, nginx 0.4%
+==========================================================
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ python ch06/04_ops/service_check.py
+서비스         유닛         포트     연결     상태 점검     판정
+AI 운영 API   active     8000   열림     200 OK    정상
+Nginx       active     80     열림     -         정상
+PostgreSQL  active     5432   열림     -         정상
+
+(sudo systemctl stop ai-ops-api 로 멈춘 뒤 다시 실행하면)
+AI 운영 API   inactive   8000   닫힘     -         점검 필요
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ cp /var/log/ai-ops/app.log ch06/04_ops/logs/
+(.venv) ...$ cp /var/log/nginx/ai-ops.access.log \
+                ch06/04_ops/logs/nginx_access.log
+(.venv) ...$ python ch06/04_ops/log_collect.py
+==========================================================
+ 로그 수집 요약  2026-12-01 09:47:27
+  2026-12-01 09:17:20 ERROR app.predict 입력 검증 실패 field=text…
+==========================================================
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ python ch06/04_ops/alert.py
+항목                   현재값     경고     위험  판정
+cpu_percent          2.1     70     90  [ok] OK
+mem_percent          9.3     75     90  [ok] OK
+disk_percent        31.0     80     90  [ok] OK
+load_per_core       0.03    1.0    2.0  [ok] OK   → 임계치 초과 없음
+2026-12-01 09:47:49 WARNING cpu_percent=82.4 (기준 70/90)
+2026-12-01 09:47:49 CRITICAL disk_percent=93.1 (기준 80/90)
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ python ch06/04_ops/report.py
+# 일일 인프라 운영 보고서 (20261201)
+- 작성 2026-12-01 09:48:11 / 수집 5건
+## 1. 자원 사용률 요약
+| 항목 | 평균 | 최대 | 최소 |
+|---|---|---|---|
+| cpu_percent | 3.2% | 13.4% | 0.5% |
+| mem_percent | 9.2% | 9.4% | 9.1% |
+## 2. 임계치 판정 (현재)  … 항목별 OK / WARNING / CRITICAL 표
+## 3. 로그 집계  - CRITICAL 1건, ERROR 3건, WARNING 2건, INFO 6건
+## 4. 특이 사항
+- 09:21:48 CRITICAL app.resource disk_percent=91.5 임계치 90 초과
+## 5. 조치 및 건의
+- 모든 항목이 정상 범위다.  - 다음 점검 예정: 익일 09:00
+[저장] ops_report_20261201.md  (1052 바이트)
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ python ch06/04_ops/opsctl.py all
+[09:50:36] opsctl all 시작
+>>> [status] 서버 자원 상태 조회
+ CPU 2.1% [....] 8코어 부하 0.24 / DISK 31.0% 여유 167.0 GB
+>>> [service] 서비스 실행 상태 확인
+AI 운영 API   active     8000   열림     200 OK    정상
+>>> [log] 로그 파일 수집 요약
+CRITICAL 1건  ERROR 3건  WARNING 2건  INFO 6건
+>>> [alert] 임계치 기반 경고 판정   임계치를 넘은 항목이 없다.
+>>> [report] 일일 운영 보고서 생성
+[저장] ops_report_20261201.md  (1052 바이트)
+[09:50:52] opsctl all 완료
+
+[터미널(명령 프롬프트)]
+(.venv) ...~/ai_infra$ python ch06/05_design/make_docs.py
+[생성] server_spec.md     441 바이트
+[생성] ops_manual.md      528 바이트
+(.venv) ...$ cat ch06/05_design/docs/server_spec.md
+# 서버 사양서 (작성일 2026-12-01)
+| 서버명 | 역할 | CPU | 메모리 | 디스크 | IP |
+|---|---|---|---|---|---|
+| ai-web-01 | Nginx 리버스 프록시 | 2 코어 | 4 GB | 50 GB | 10.0.10.11 |
+| ai-app-01 | FastAPI 애플리케이션 | 8 코어 | 16 GB | 200 GB | 10.0.20.11 |
+| ai-db-01 | PostgreSQL DB | 4 코어 | 16 GB | 500 GB | 10.0.30.11 |
+
+- 서버 3대 / CPU 합계 14 코어 / 메모리 합계 36 GB
+
+[터미널(명령 프롬프트)]
+# 시작 절차 (안쪽부터)
+user@DESKTOP:~$ sudo systemctl start postgresql ai-ops-api nginx
+user@DESKTOP:~$ sudo systemctl start ai-ops-agent
+user@DESKTOP:~$ python ~/ai_infra/ch06/04_ops/opsctl.py service
+AI 운영 API   active     8000   열림     200 OK    정상
+Nginx       active     80     열림     -         정상
+PostgreSQL  active     5432   열림     -         정상
+
+# 종료 절차 (바깥쪽부터)
+user@DESKTOP:~$ sudo systemctl stop nginx ai-ops-api postgresql
+

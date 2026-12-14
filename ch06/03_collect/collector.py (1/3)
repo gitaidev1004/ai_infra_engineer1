@@ -1,0 +1,15 @@
+"""서버의 CPU·메모리·디스크·네트워크 사용량을 한 번에 수집하는 모듈."""
+import socket
+from datetime import datetime
+import psutil
+GB = 1024 ** 3
+def collect_cpu():
+    load1, load5, _ = psutil.getloadavg()
+    return {"percent": psutil.cpu_percent(interval=1.0),
+            "core_count": psutil.cpu_count(logical=True),
+            "load_1min": round(load1, 2), "load_5min": round(load5, 2)}
+def collect_memory():
+    mem, swap = psutil.virtual_memory(), psutil.swap_memory()
+    return {"total_gb": round(mem.total / GB, 2), "used_gb": round(mem.used / GB, 2),
+            "available_gb": round(mem.available / GB, 2),
+            "percent": mem.percent, "swap_percent": swap.percent}

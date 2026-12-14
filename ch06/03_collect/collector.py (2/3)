@@ -1,0 +1,23 @@
+def collect_disk(mounts=None):
+    if mounts is None:
+        mounts = [p.mountpoint for p in psutil.disk_partitions(all=False)]
+    result = []
+    for point in mounts:
+        try:
+            usage = psutil.disk_usage(point)
+        except OSError:                   # 읽을 수 없는 칸은 건너뛴다
+            continue
+        result.append({"mount": point, "total_gb": round(usage.total / GB, 2),
+                       "free_gb": round(usage.free / GB, 2),
+                       "percent": usage.percent})
+    return result
+def collect_network():
+    io = psutil.net_io_counters()
+    return {"sent_mb": round(io.bytes_sent / 1024 / 1024, 2),
+            "recv_mb": round(io.bytes_recv / 1024 / 1024, 2),
+            "error_in": io.errin, "drop_in": io.dropin}
+def collect_all(mounts=None):
+    return {"collected_at": datetime.now().isoformat(timespec="seconds"),
+            "hostname": socket.gethostname(), "cpu": collect_cpu(),
+            "memory": collect_memory(), "disk": collect_disk(mounts),
+            "network": collect_network()}

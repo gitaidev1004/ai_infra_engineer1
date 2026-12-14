@@ -1,0 +1,12 @@
+# 배치 위치: /etc/systemd/system/ai-ops-agent.service
+[Unit]
+Description=AI 인프라 자원 수집 에이전트
+After=network.target
+[Service]
+User=aiops
+WorkingDirectory=/opt/ai-ops/03_collect
+ExecStart=/opt/ai-ops/.venv/bin/python agent.py --interval 60
+Restart=always
+StandardOutput=append:/var/log/ai-ops/agent.log
+[Install]
+WantedBy=multi-user.target

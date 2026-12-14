@@ -1,0 +1,14 @@
+# 배치 위치: /etc/systemd/system/ai-ops-api.service
+[Unit]
+Description=AI 운영 API (FastAPI + Uvicorn)
+After=network.target postgresql.service
+[Service]
+User=aiops
+WorkingDirectory=/opt/ai-ops/02_server
+Environment="DB_PASSWORD=ops-pass-2026"
+ExecStart=/opt/ai-ops/.venv/bin/uvicorn app.main:app \
+          --host 127.0.0.1 --port 8000 --workers 2
+Restart=always
+StandardOutput=append:/var/log/ai-ops/app.log
+[Install]
+WantedBy=multi-user.target

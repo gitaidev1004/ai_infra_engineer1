@@ -1,0 +1,14 @@
+# crontab -e 로 열어 아래 내용을 붙여 넣는다.
+# cron 은 거의 빈 환경에서 실행되므로 필요한 값을 직접 적어 준다.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+
+# 분 시 일 월 요일  실행할 명령 (모두 절대 경로로 적는다)
+# 매시 7분에 서버를 점검하고 결과를 날짜별 파일에 남긴다.
+7 * * * * /home/ubuntu/ch02/05_automation/health_check.sh \
+  /var/log/health/h_$(date +\%Y\%m\%d).log >> /var/log/health/cron.log 2>&1
+
+# 매일 새벽 3시 20분에 오래된 로그를 정리한다.
+20 3 * * * /home/ubuntu/ch02/05_automation/rotate_logs.sh \
+  >> /var/log/health/rotate.log 2>&1

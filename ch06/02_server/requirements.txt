@@ -1,0 +1,6 @@
+# AI 서비스 실행 서버 — 6장 실습 패키지
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+psycopg[binary]==3.2.3
+psutil==6.1.0

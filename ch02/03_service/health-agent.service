@@ -1,0 +1,18 @@
+[Unit]
+Description=AI 서버 상태 기록 에이전트
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aiops
+Group=aiops
+WorkingDirectory=/home/aiops/ch02/03_service
+Environment="AGENT_INTERVAL=30"
+ExecStart=/usr/bin/python3 /home/aiops/ch02/03_service/health_agent.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target

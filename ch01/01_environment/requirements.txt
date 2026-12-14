@@ -1,0 +1,8 @@
+# AI 인프라 운영 실습 — VOL.1 공통 패키지
+# 설치: pip install -r requirements.txt
+
+psutil==6.1.0          # 시스템 자원 정보 수집
+requests==2.32.3       # HTTP 요청 전송
+fastapi==0.115.6       # 운영 API 서버
+uvicorn==0.34.0        # FastAPI 실행 서버
+pydantic==2.10.4       # 입력 데이터 검증

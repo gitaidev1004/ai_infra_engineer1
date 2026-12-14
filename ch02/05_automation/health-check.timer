@@ -1,0 +1,12 @@
+# /etc/systemd/system/health-check.timer 로 저장한다.
+# 짝이 되는 health-check.service 파일도 함께 있어야 한다.
+[Unit]
+Description=서버 점검 스크립트를 매시간 실행
+
+[Timer]
+OnCalendar=*-*-* *:07:00      # 매시 7분에 실행한다
+Persistent=true               # 꺼져 있어 놓친 작업은 켜진 뒤 실행
+RandomizedDelaySec=120        # 0~120초 무작위로 늦춰 부하를 분산
+
+[Install]
+WantedBy=timers.target

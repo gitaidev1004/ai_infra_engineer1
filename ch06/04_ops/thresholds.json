@@ -1,0 +1,5 @@
+{ "cpu_percent":   {"warning": 70, "critical": 90},
+  "mem_percent":   {"warning": 75, "critical": 90},
+  "disk_percent":  {"warning": 80, "critical": 90},
+  "load_per_core": {"warning": 1.0, "critical": 2.0}
+}

@@ -1,0 +1,5 @@
+# /etc/sudoers.d/deploy 로 복사한다 (권한은 440)
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart ai-api
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl status ai-api
+deploy ALL=(root) NOPASSWD: /usr/sbin/nginx -t
+deploy ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx

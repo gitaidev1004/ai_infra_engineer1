@@ -1,0 +1,11 @@
+if __name__ == "__main__":
+    s = collect_all(["/"])
+    print("수집 시각 :", s["collected_at"], "/ 호스트", s["hostname"])
+    print(f"CPU       : {s['cpu']['percent']}% / {s['cpu']['core_count']}코어"
+          f" / 부하 {s['cpu']['load_1min']}")
+    print(f"메모리    : {s['memory']['used_gb']}/{s['memory']['total_gb']} GB"
+          f" ({s['memory']['percent']}%)")
+    for d in s["disk"]:
+        print(f"디스크    : {d['mount']} 여유 {d['free_gb']} GB ({d['percent']}%)")
+    print(f"네트워크  : 송신 {s['network']['sent_mb']} MB"
+          f" / 수신 {s['network']['recv_mb']} MB")

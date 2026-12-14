@@ -1,0 +1,10 @@
+# ~/.ssh/config 에 추가한다
+Host jump
+    HostName 203.0.113.47
+    User deploy
+    Port 22022
+    IdentityFile ~/.ssh/id_ed25519
+Host api1
+    HostName 192.168.20.11
+    User deploy
+    ProxyJump jump

@@ -1,0 +1,15 @@
+[Unit]
+Description=AI 추론 API 서버
+RequiresMountsFor=/data/models    # 모델 디스크가 붙은 뒤 시작
+Requires=postgresql.service
+After=postgresql.service network-online.target
+
+[Service]
+User=aiops
+Environment="MODEL_PATH=/data/models/llm.bin"
+ExecStart=/opt/aiapi/venv/bin/python -m uvicorn app:api --port 8000
+TimeoutStartSec=300               # 기동이 느린 AI 서버를 넉넉히 기다린다
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
